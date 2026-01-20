@@ -421,75 +421,75 @@ export default function QuotesPage() {
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-64 bg-white">
-                    <DropdownMenuSub>
-                      <DropdownMenuSubTrigger className="hover-elevate">
-                        <ArrowUpDown className="mr-2 h-4 w-4" />
-                        <span>Sort by</span>
-                      </DropdownMenuSubTrigger>
-                      <DropdownMenuPortal>
-                        <DropdownMenuSubContent className="bg-white">
-                          {[
-                            { key: "created_at", label: "Created Time" },
-                            { key: "last_modified", label: "Last Modified Time" },
-                            { key: "date", label: "Date" },
-                            { key: "quoteNumber", label: "Quote Number" },
-                            { key: "customer", label: "Customer Name" },
-                            { key: "total", label: "Amount" },
-                          ].map((item) => (
-                            <DropdownMenuItem
-                              key={item.key}
-                              onClick={() => handleSort(item.key)}
-                              className={sortBy === item.key ? "bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-600 focus:text-white flex justify-between items-center" : ""}
-                            >
-                              {item.label}
-                              {sortBy === item.key && (
-                                sortOrder === "asc" ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />
-                              )}
-                            </DropdownMenuItem>
-                          ))}
-                        </DropdownMenuSubContent>
-                      </DropdownMenuPortal>
-                    </DropdownMenuSub>
+                    <DropdownMenuContent align="end" className="w-64 bg-white">
+                      <DropdownMenuSub>
+                        <DropdownMenuSubTrigger className="hover-elevate bg-white">
+                          <ArrowUpDown className="mr-2 h-4 w-4" />
+                          <span>Sort by</span>
+                        </DropdownMenuSubTrigger>
+                        <DropdownMenuPortal>
+                          <DropdownMenuSubContent className="bg-white">
+                            {[
+                              { key: "created_at", label: "Created Time" },
+                              { key: "last_modified", label: "Last Modified Time" },
+                              { key: "date", label: "Date" },
+                              { key: "quoteNumber", label: "Quote Number" },
+                              { key: "customer", label: "Customer Name" },
+                              { key: "total", label: "Amount" },
+                            ].map((item) => (
+                              <DropdownMenuItem
+                                key={item.key}
+                                onClick={() => handleSort(item.key)}
+                                className={sortBy === item.key ? "bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-600 focus:text-white flex justify-between items-center" : "bg-white"}
+                              >
+                                {item.label}
+                                {sortBy === item.key && (
+                                  sortOrder === "asc" ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />
+                                )}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuSubContent>
+                        </DropdownMenuPortal>
+                      </DropdownMenuSub>
 
-                    <DropdownMenuSeparator />
+                      <DropdownMenuSeparator />
 
-                    <DropdownMenuItem onClick={handleImport}>
-                      <Upload className="mr-2 h-4 w-4" /> Import Quotes
-                    </DropdownMenuItem>
+                      <DropdownMenuItem className="bg-white" onClick={handleImport}>
+                        <Upload className="mr-2 h-4 w-4" /> Import Quotes
+                      </DropdownMenuItem>
 
-                    <DropdownMenuSub>
-                      <DropdownMenuSubTrigger className="hover-elevate">
-                        <Download className="mr-2 h-4 w-4" />
-                        <span>Export</span>
-                      </DropdownMenuSubTrigger>
-                      <DropdownMenuPortal>
-                        <DropdownMenuSubContent className="bg-white">
-                          <DropdownMenuItem onClick={handleExport}>Export Quotes</DropdownMenuItem>
-                        </DropdownMenuSubContent>
-                      </DropdownMenuPortal>
-                    </DropdownMenuSub>
+                      <DropdownMenuSub>
+                        <DropdownMenuSubTrigger className="hover-elevate bg-white">
+                          <Download className="mr-2 h-4 w-4" />
+                          <span>Export</span>
+                        </DropdownMenuSubTrigger>
+                        <DropdownMenuPortal>
+                          <DropdownMenuSubContent className="bg-white">
+                            <DropdownMenuItem className="bg-white" onClick={handleExport}>Export Quotes</DropdownMenuItem>
+                          </DropdownMenuSubContent>
+                        </DropdownMenuPortal>
+                      </DropdownMenuSub>
 
-                    <DropdownMenuSeparator />
+                      <DropdownMenuSeparator />
 
-                    <DropdownMenuItem onClick={() => toast({ title: "Preferences", description: "Default display settings applied" })}>
-                      <Settings className="mr-2 h-4 w-4" /> Preferences
-                    </DropdownMenuItem>
+                      <DropdownMenuItem className="bg-white" onClick={() => toast({ title: "Preferences", description: "Default display settings applied" })}>
+                        <Settings className="mr-2 h-4 w-4" /> Preferences
+                      </DropdownMenuItem>
 
-                    <DropdownMenuItem onClick={() => toast({ title: "Custom Fields", description: "Manage custom fields window opened" })}>
-                      <LayoutGrid className="mr-2 h-4 w-4" /> Manage Custom Fields
-                    </DropdownMenuItem>
+                      <DropdownMenuItem className="bg-white" onClick={() => toast({ title: "Custom Fields", description: "Manage custom fields window opened" })}>
+                        <LayoutGrid className="mr-2 h-4 w-4" /> Manage Custom Fields
+                      </DropdownMenuItem>
 
-                    <DropdownMenuSeparator />
+                      <DropdownMenuSeparator />
 
-                    <DropdownMenuItem onClick={fetchQuotes}>
-                      <RefreshCw className="mr-2 h-4 w-4" /> Refresh List
-                    </DropdownMenuItem>
+                      <DropdownMenuItem className="bg-white" onClick={fetchQuotes}>
+                        <RefreshCw className="mr-2 h-4 w-4" /> Refresh List
+                      </DropdownMenuItem>
 
-                    <DropdownMenuItem onClick={() => toast({ title: "Column widths reset to default" })}>
-                      <RotateCcw className="mr-2 h-4 w-4" /> Reset Column Width
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
+                      <DropdownMenuItem className="bg-white" onClick={() => toast({ title: "Column widths reset to default" })}>
+                        <RotateCcw className="mr-2 h-4 w-4" /> Reset Column Width
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
                 </DropdownMenu>
               </div>
             </div>

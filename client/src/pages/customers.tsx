@@ -2092,7 +2092,7 @@ export default function CustomersPage() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-56 bg-white">
                       <DropdownMenuSub open={sortDropdownOpen} onOpenChange={setSortDropdownOpen}>
-                        <DropdownMenuSubTrigger className="hover-elevate">
+                        <DropdownMenuSubTrigger className="hover-elevate bg-white">
                           <ArrowUpDown className="mr-2 h-4 w-4" />
                           <span>Sort by</span>
                         </DropdownMenuSubTrigger>
@@ -2103,7 +2103,7 @@ export default function CustomersPage() {
                                 handleSort("name");
                                 toast({ title: "Sorted by Name" });
                               }}
-                              className={sortConfig.key === "name" ? "bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-600 focus:text-white flex justify-between items-center" : ""}
+                              className={sortConfig.key === "name" ? "bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-600 focus:text-white flex justify-between items-center" : "bg-white"}
                             >
                               Name
                               {sortConfig.key === "name" && (
@@ -2115,7 +2115,7 @@ export default function CustomersPage() {
                                 handleSort("company");
                                 toast({ title: "Sorted by Company Name" });
                               }}
-                              className={sortConfig.key === "company" ? "bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-600 focus:text-white flex justify-between items-center" : ""}
+                              className={sortConfig.key === "company" ? "bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-600 focus:text-white flex justify-between items-center" : "bg-white"}
                             >
                               Company Name
                               {sortConfig.key === "company" && (
@@ -2127,7 +2127,7 @@ export default function CustomersPage() {
                                 handleSort("receivables");
                                 toast({ title: "Sorted by Receivables" });
                               }}
-                              className={sortConfig.key === "receivables" ? "bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-600 focus:text-white flex justify-between items-center" : ""}
+                              className={sortConfig.key === "receivables" ? "bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-600 focus:text-white flex justify-between items-center" : "bg-white"}
                             >
                               Receivables (BCY)
                               {sortConfig.key === "receivables" && (
@@ -2139,7 +2139,7 @@ export default function CustomersPage() {
                                 handleSort("created_at");
                                 toast({ title: "Sorted by Created Time" });
                               }}
-                              className={sortConfig.key === "created_at" ? "bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-600 focus:text-white flex justify-between items-center" : ""}
+                              className={sortConfig.key === "created_at" ? "bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-600 focus:text-white flex justify-between items-center" : "bg-white"}
                             >
                               Created Time 
                               {sortConfig.key === "created_at" && (
@@ -2151,7 +2151,7 @@ export default function CustomersPage() {
                                 handleSort("last_modified");
                                 toast({ title: "Sorted by Last Modified Time" });
                               }}
-                              className={sortConfig.key === "last_modified" ? "bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-600 focus:text-white flex justify-between items-center" : ""}
+                              className={sortConfig.key === "last_modified" ? "bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-600 focus:text-white flex justify-between items-center" : "bg-white"}
                             >
                               Last Modified Time
                               {sortConfig.key === "last_modified" && (
@@ -2165,13 +2165,14 @@ export default function CustomersPage() {
                       <DropdownMenuSeparator />
 
                       <DropdownMenuSub>
-                        <DropdownMenuSubTrigger className="hover-elevate">
+                        <DropdownMenuSubTrigger className="hover-elevate bg-white">
                           <Upload className="mr-2 h-4 w-4" />
                           <span>Import</span>
                         </DropdownMenuSubTrigger>
                         <DropdownMenuPortal>
                           <DropdownMenuSubContent className="bg-white">
                             <DropdownMenuItem 
+                              className="bg-white"
                               onClick={handleImport}
                             >
                               Import Customers
@@ -2181,13 +2182,14 @@ export default function CustomersPage() {
                       </DropdownMenuSub>
 
                       <DropdownMenuSub>
-                        <DropdownMenuSubTrigger className="hover-elevate">
+                        <DropdownMenuSubTrigger className="hover-elevate bg-white">
                           <Download className="mr-2 h-4 w-4" />
                           <span>Export</span>
                         </DropdownMenuSubTrigger>
                         <DropdownMenuPortal>
                           <DropdownMenuSubContent className="bg-white">
                             <DropdownMenuItem 
+                              className="bg-white"
                               onClick={handleExport}
                             >
                               Export Customers
@@ -2199,6 +2201,7 @@ export default function CustomersPage() {
                       <DropdownMenuSeparator />
 
                       <DropdownMenuItem 
+                        className="bg-white"
                         onClick={() => toast({ title: "Preferences", description: "Default display settings applied" })}
                       >
                         <Settings className="mr-2 h-4 w-4" /> Preferences
@@ -2207,6 +2210,7 @@ export default function CustomersPage() {
                       <DropdownMenuSeparator />
 
                       <DropdownMenuItem 
+                        className="bg-white"
                         onClick={() => {
                           fetchCustomers();
                           toast({ title: "Customer list refreshed" });
@@ -2216,6 +2220,7 @@ export default function CustomersPage() {
                       </DropdownMenuItem>
 
                       <DropdownMenuItem 
+                        className="bg-white"
                         onClick={handleResetColumnWidths}
                       >
                         <RotateCcw className="mr-2 h-4 w-4" /> Reset Column Width
