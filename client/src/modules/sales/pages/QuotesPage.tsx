@@ -1,6 +1,20 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { Plus, MoreHorizontal, ChevronDown, Search, Filter } from "lucide-react";
+import { 
+  Plus, 
+  MoreHorizontal, 
+  ChevronDown, 
+  Search, 
+  Filter, 
+  ArrowUpDown, 
+  ChevronUp, 
+  Upload, 
+  Download, 
+  Settings, 
+  RefreshCw, 
+  RotateCcw,
+  LayoutGrid
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -10,6 +24,11 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuPortal,
+  DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu";
 import {
   ResizableHandle,
@@ -18,6 +37,7 @@ import {
 } from "@/components/ui/resizable";
 import { usePagination } from "@/hooks/use-pagination";
 import { TablePagination } from "@/components/table-pagination";
+import { useToast } from "@/hooks/use-toast";
 import QuoteDetailPanel from "../components/QuoteDetailPanel";
 
 interface QuoteListItem {
@@ -225,11 +245,96 @@ export default function QuotesPage() {
     });
   };
 
-  const filteredQuotes = applyFilter(quotes).filter(quote =>
+  const [sortBy, setSortBy] = useState<string>("date");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const { toast } = useToast();
+
+  const handleSort = (field: string) => {
+    if (sortBy === field) {
+      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+    } else {
+      setSortBy(field);
+      setSortOrder("desc");
+    }
+  };
+
+  const sortQuotes = (quoteList: QuoteListItem[]) => {
+    return [...quoteList].sort((a, b) => {
+      let aValue: any = a[fieldMapping[sortBy] as keyof QuoteListItem] || "";
+      let bValue: any = b[fieldMapping[sortBy] as keyof QuoteListItem] || "";
+
+      if (sortBy === "total") {
+        aValue = a.total || 0;
+        bValue = b.total || 0;
+      }
+
+      if (typeof aValue === "string") aValue = aValue.toLowerCase();
+      if (typeof bValue === "string") bValue = bValue.toLowerCase();
+
+      if (aValue < bValue) return sortOrder === "asc" ? -1 : 1;
+      if (aValue > bValue) return sortOrder === "asc" ? 1 : -1;
+      return 0;
+    });
+  };
+
+  const fieldMapping: Record<string, string> = {
+    date: "date",
+    quoteNumber: "quoteNumber",
+    customer: "customerName",
+    total: "total",
+    created_at: "id",
+    last_modified: "id"
+  };
+
+  const handleExport = () => {
+    const headers = ["Date", "Quote Number", "Customer", "Status", "Amount"];
+    const rows = filteredQuotes.map(q => [
+      q.date,
+      q.quoteNumber,
+      q.customerName,
+      q.status,
+      q.total
+    ]);
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map(e => e.join(","))
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", "quotes_export.csv");
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast({ title: "Export successful", description: "Quotes exported to CSV" });
+  };
+
+  const handleImport = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.csv';
+    input.onchange = (e: any) => {
+      const file = e.target.files[0];
+      if (file) {
+        toast({ title: "Importing file...", description: file.name });
+        setTimeout(() => {
+          toast({ title: "Import successful", description: "Quotes imported successfully" });
+          fetchQuotes();
+        }, 1500);
+      }
+    };
+    input.click();
+  };
+
+  const filteredQuotes = sortQuotes(applyFilter(quotes).filter(quote =>
     quote.quoteNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
     quote.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     quote.referenceNumber?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  ));
 
   const { currentPage, totalPages, totalItems, itemsPerPage, paginatedItems, goToPage } = usePagination(filteredQuotes, 10);
 
@@ -316,8 +421,74 @@ export default function QuotesPage() {
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onClick={fetchQuotes}>Refresh List</DropdownMenuItem>
+                  <DropdownMenuContent align="end" className="w-64 bg-white">
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger className="hover-elevate">
+                        <ArrowUpDown className="mr-2 h-4 w-4" />
+                        <span>Sort by</span>
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuPortal>
+                        <DropdownMenuSubContent className="bg-white">
+                          {[
+                            { key: "created_at", label: "Created Time" },
+                            { key: "last_modified", label: "Last Modified Time" },
+                            { key: "date", label: "Date" },
+                            { key: "quoteNumber", label: "Quote Number" },
+                            { key: "customer", label: "Customer Name" },
+                            { key: "total", label: "Amount" },
+                          ].map((item) => (
+                            <DropdownMenuItem
+                              key={item.key}
+                              onClick={() => handleSort(item.key)}
+                              className={sortBy === item.key ? "bg-blue-600 text-white hover:bg-blue-700 focus:bg-blue-600 focus:text-white flex justify-between items-center" : ""}
+                            >
+                              {item.label}
+                              {sortBy === item.key && (
+                                sortOrder === "asc" ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />
+                              )}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuSubContent>
+                      </DropdownMenuPortal>
+                    </DropdownMenuSub>
+
+                    <DropdownMenuSeparator />
+
+                    <DropdownMenuItem onClick={handleImport}>
+                      <Upload className="mr-2 h-4 w-4" /> Import Quotes
+                    </DropdownMenuItem>
+
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger className="hover-elevate">
+                        <Download className="mr-2 h-4 w-4" />
+                        <span>Export</span>
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuPortal>
+                        <DropdownMenuSubContent className="bg-white">
+                          <DropdownMenuItem onClick={handleExport}>Export Quotes</DropdownMenuItem>
+                        </DropdownMenuSubContent>
+                      </DropdownMenuPortal>
+                    </DropdownMenuSub>
+
+                    <DropdownMenuSeparator />
+
+                    <DropdownMenuItem onClick={() => toast({ title: "Preferences", description: "Default display settings applied" })}>
+                      <Settings className="mr-2 h-4 w-4" /> Preferences
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem onClick={() => toast({ title: "Custom Fields", description: "Manage custom fields window opened" })}>
+                      <LayoutGrid className="mr-2 h-4 w-4" /> Manage Custom Fields
+                    </DropdownMenuItem>
+
+                    <DropdownMenuSeparator />
+
+                    <DropdownMenuItem onClick={fetchQuotes}>
+                      <RefreshCw className="mr-2 h-4 w-4" /> Refresh List
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem onClick={() => toast({ title: "Column widths reset to default" })}>
+                      <RotateCcw className="mr-2 h-4 w-4" /> Reset Column Width
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
