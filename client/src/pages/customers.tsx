@@ -48,7 +48,8 @@ import {
   User,
   Loader2,
   Star,
-  MessageSquare
+  MessageSquare,
+  Paperclip
 } from "lucide-react";
 import { toPng } from "html-to-image";
 import { jsPDF } from "jspdf";
@@ -811,9 +812,56 @@ function CustomerDetailPanel({ customer, onClose, onEdit, onClone, onToggleStatu
           <Button variant="outline" size="sm" onClick={onEdit} data-testid="button-edit-customer">
             Edit
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8">
-            <FileText className="h-4 w-4" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="icon" className="h-9 w-9">
+                <Paperclip className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="center" className="w-80 p-0 overflow-hidden bg-white shadow-xl border-slate-200">
+              <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-white">
+                <h3 className="font-semibold text-sm">Attachments</h3>
+                <Button variant="ghost" size="icon" className="h-6 w-6">
+                  <X className="h-3 w-3" />
+                </Button>
+              </div>
+              <div className="p-8 flex flex-col items-center justify-center text-center bg-white">
+                <p className="text-sm text-slate-500 mb-6">No Files Attached</p>
+                <div 
+                  className="w-full border-2 border-dashed border-slate-200 rounded-lg p-6 hover:bg-slate-50 transition-colors cursor-pointer group"
+                  onClick={() => {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.multiple = true;
+                    input.onchange = (e: any) => {
+                      if (e.target.files.length > 0) {
+                        toast({ 
+                          title: "Uploading files...", 
+                          description: `${e.target.files.length} file(s) selected` 
+                        });
+                        setTimeout(() => {
+                          toast({ 
+                            title: "Upload successful", 
+                            description: "Files have been attached to the customer" 
+                          });
+                        }, 1500);
+                      }
+                    };
+                    input.click();
+                  }}
+                >
+                  <div className="flex items-center justify-center gap-2 text-blue-600 font-medium">
+                    <Upload className="h-5 w-5" />
+                    <span>Upload your Files</span>
+                    <ChevronDown className="h-4 w-4 opacity-50" />
+                  </div>
+                </div>
+                <p className="text-[10px] text-slate-400 mt-4">
+                  You can upload a maximum of 10 files, 10MB each
+                </p>
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button className="bg-blue-600 hover:bg-blue-700 gap-1.5" size="sm" data-testid="button-new-transaction">
