@@ -275,9 +275,22 @@ interface CustomerDetailPanelProps {
   onClone: () => void;
   onToggleStatus: () => void;
   onDelete: () => void;
+  attachedFiles: File[];
+  setAttachedFiles: React.Dispatch<React.SetStateAction<File[]>>;
+  handleFileUpload: (files: FileList) => void;
 }
 
-function CustomerDetailPanel({ customer, onClose, onEdit, onClone, onToggleStatus, onDelete }: CustomerDetailPanelProps) {
+function CustomerDetailPanel({ 
+  customer, 
+  onClose, 
+  onEdit, 
+  onClone, 
+  onToggleStatus, 
+  onDelete,
+  attachedFiles,
+  setAttachedFiles,
+  handleFileUpload
+}: CustomerDetailPanelProps) {
   const { currentOrganization: currentOrg } = useOrganization();
   const { data: branding } = useBranding();
   const [, setLocation] = useLocation();
@@ -826,7 +839,7 @@ function CustomerDetailPanel({ customer, onClose, onEdit, onClone, onToggleStatu
                 </Button>
               </div>
               <div className="p-8 flex flex-col items-center justify-center text-center bg-white">
-                {attachedFiles.length === 0 ? (
+                {(attachedFiles as any).length === 0 || !(attachedFiles) ? (
                   <>
                     <p className="text-sm text-slate-500 mb-6" data-testid="text-no-attachments">No Files Attached</p>
                     <div 
@@ -837,7 +850,7 @@ function CustomerDetailPanel({ customer, onClose, onEdit, onClone, onToggleStatu
                         input.multiple = true;
                         input.onchange = (e: any) => {
                           if (e.target.files.length > 0) {
-                            handleFileUpload(e.target.files);
+                            handleFileUpload?.(e.target.files);
                           }
                         };
                         input.click();
@@ -853,9 +866,9 @@ function CustomerDetailPanel({ customer, onClose, onEdit, onClone, onToggleStatu
                   </>
                 ) : null}
                 
-                {attachedFiles.length > 0 && (
+                {(attachedFiles as any).length > 0 && (
                   <div className="w-full space-y-3" data-testid="container-attached-files">
-                    {attachedFiles.map((file: File, index: number) => (
+                    {(attachedFiles as any).map((file: File, index: number) => (
                       <div key={index} className="flex items-center justify-between p-2 bg-slate-50 rounded border border-slate-200">
                         <div className="flex items-center gap-2 truncate">
                           <FileText className="h-4 w-4 text-slate-400 shrink-0" />
@@ -865,30 +878,31 @@ function CustomerDetailPanel({ customer, onClose, onEdit, onClone, onToggleStatu
                           variant="ghost" 
                           size="icon" 
                           className="h-6 w-6 text-slate-400 hover:text-red-500"
-                          onClick={() => setAttachedFiles((prev: File[]) => prev.filter((_, i) => i !== index))}
+                          onClick={() => setAttachedFiles?.((prev: File[]) => prev.filter((_, i) => i !== index))}
                         >
                           <Trash2 className="h-3 w-3" />
                         </Button>
                       </div>
                     ))}
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="w-full mt-4 text-blue-600"
+                    <div 
+                      className="w-full border-2 border-dashed border-slate-200 rounded-lg p-4 hover:bg-slate-50 transition-colors cursor-pointer group mt-4"
                       onClick={() => {
                         const input = document.createElement('input');
                         input.type = 'file';
                         input.multiple = true;
                         input.onchange = (e: any) => {
                           if (e.target.files.length > 0) {
-                            handleFileUpload(e.target.files);
+                            handleFileUpload?.(e.target.files);
                           }
                         };
                         input.click();
                       }}
                     >
-                      <Plus className="mr-2 h-4 w-4" /> Add More Files
-                    </Button>
+                      <div className="flex items-center justify-center gap-2 text-blue-600 font-medium text-sm">
+                        <Plus className="h-4 w-4" />
+                        <span>Add More Files</span>
+                      </div>
+                    </div>
                   </div>
                 )}
                 <p className="text-[10px] text-slate-400 mt-4">
@@ -1761,11 +1775,12 @@ export default function CustomersPage() {
   const [customers, setCustomers] = useState<CustomerListItem[]>([]);
   const [selectedCustomers, setSelectedCustomers] = useState<string[]>([]);
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" }>({ key: "name", direction: "asc" });
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [sortConfig, setSortConfig] = useState({ key: "created_at", direction: "desc" as "asc" | "desc" });
 
   const handleFileUpload = (files: FileList) => {
     const newFiles = Array.from(files);
@@ -1782,7 +1797,6 @@ export default function CustomersPage() {
     }, 1500);
   };
 
-  const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState("all");
   const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
   const [isSearchVisible, setIsSearchVisible] = useState(false);
@@ -2111,7 +2125,7 @@ export default function CustomersPage() {
                         <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform shrink-0 ${filterDropdownOpen ? 'rotate-180' : ''}`} />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-64">
+                    <DropdownMenuContent align="start" className="w-64 bg-white shadow-xl border-slate-200">
                       {CUSTOMER_FILTERS.map((filter) => (
                         <DropdownMenuItem
                           key={filter.id}
@@ -2459,6 +2473,9 @@ export default function CustomersPage() {
                 onClone={handleClone}
                 onToggleStatus={handleToggleStatus}
                 onDelete={handleDeleteClick}
+                attachedFiles={attachedFiles}
+                setAttachedFiles={setAttachedFiles}
+                handleFileUpload={handleFileUpload}
               />
             </ResizablePanel>
           </>
