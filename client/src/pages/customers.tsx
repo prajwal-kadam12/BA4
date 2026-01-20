@@ -756,6 +756,34 @@ function CustomerDetailPanel({
     }
   };
 
+  const handleDownloadExcel = () => {
+    const headers = ["Date", "Transactions", "Amount", "Payments", "Balance"];
+    const rows = statementTransactions.map(tx => [
+      formatDate(tx.date),
+      `${tx.type} ${tx.number}${tx.referenceNumber ? ` (Ref: ${tx.referenceNumber})` : ''}`,
+      tx.type === 'Invoice' ? tx.amount : 0,
+      tx.type === 'Payment' ? tx.amount : (tx.amount - (tx.balance || 0)),
+      tx.balance || 0
+    ]);
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map(e => e.join(","))
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `Statement_${customer.name.replace(/\s+/g, '_')}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast({ title: "Excel Export successful", description: "Statement exported to CSV (Excel compatible)" });
+  };
+
   // Handle send statement email
   const handleSendStatementEmail = async (emailData: {
     to: string[];
@@ -1574,10 +1602,7 @@ function CustomerDetailPanel({
                 <Button variant="outline" size="icon" className="h-9 w-9 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 hover:text-slate-900" onClick={handlePrint} title="Print" data-testid="button-print">
                   <Printer className="h-4 w-4" />
                 </Button>
-                <Button variant="outline" size="icon" className="h-9 w-9 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 hover:text-slate-900" onClick={handleDownloadPDF} disabled={isDownloading} title="Download PDF" data-testid="button-download-pdf">
-                  {isDownloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-                </Button>
-                <Button variant="outline" size="icon" className="h-9 w-9 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 hover:text-slate-900" title="Download Excel" data-testid="button-download-excel">
+                <Button variant="outline" size="icon" className="h-9 w-9 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 hover:text-slate-900" onClick={handleDownloadExcel} title="Download Excel" data-testid="button-download-excel">
                   <FileText className="h-4 w-4" />
                 </Button>
                 <Button
