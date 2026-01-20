@@ -1054,12 +1054,7 @@ function CustomerDetailPanel({
                   </CollapsibleTrigger>
                   <CollapsibleContent className="mt-3 space-y-4">
                     <div>
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm text-slate-500">Billing Address</p>
-                        <Button variant="ghost" size="icon" className="h-6 w-6">
-                          <Pencil className="h-3 w-3" />
-                        </Button>
-                      </div>
+                      <p className="text-sm text-slate-500">Billing Address</p>
                       <div className="text-sm mt-1">
                         {formatAddress(customer.billingAddress).map((line, i) => (
                           <p key={i}>{line}</p>
@@ -1067,19 +1062,13 @@ function CustomerDetailPanel({
                       </div>
                     </div>
                     <div>
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm text-slate-500">Shipping Address</p>
-                        <Button variant="ghost" size="icon" className="h-6 w-6">
-                          <Pencil className="h-3 w-3" />
-                        </Button>
-                      </div>
+                      <p className="text-sm text-slate-500">Shipping Address</p>
                       <div className="text-sm mt-1">
                         {formatAddress(customer.shippingAddress).map((line, i) => (
                           <p key={i}>{line}</p>
                         ))}
                       </div>
                     </div>
-                    <button className="text-sm text-blue-600">Add additional address</button>
                   </CollapsibleContent>
                 </Collapsible>
 
