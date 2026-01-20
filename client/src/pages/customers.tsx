@@ -826,36 +826,71 @@ function CustomerDetailPanel({ customer, onClose, onEdit, onClone, onToggleStatu
                 </Button>
               </div>
               <div className="p-8 flex flex-col items-center justify-center text-center bg-white">
-                <p className="text-sm text-slate-500 mb-6">No Files Attached</p>
-                <div 
-                  className="w-full border-2 border-dashed border-slate-200 rounded-lg p-6 hover:bg-slate-50 transition-colors cursor-pointer group"
-                  onClick={() => {
-                    const input = document.createElement('input');
-                    input.type = 'file';
-                    input.multiple = true;
-                    input.onchange = (e: any) => {
-                      if (e.target.files.length > 0) {
-                        toast({ 
-                          title: "Uploading files...", 
-                          description: `${e.target.files.length} file(s) selected` 
-                        });
-                        setTimeout(() => {
-                          toast({ 
-                            title: "Upload successful", 
-                            description: "Files have been attached to the customer" 
-                          });
-                        }, 1500);
-                      }
-                    };
-                    input.click();
-                  }}
-                >
-                  <div className="flex items-center justify-center gap-2 text-blue-600 font-medium">
-                    <Upload className="h-5 w-5" />
-                    <span>Upload your Files</span>
-                    <ChevronDown className="h-4 w-4 opacity-50" />
+                {attachedFiles.length === 0 ? (
+                  <>
+                    <p className="text-sm text-slate-500 mb-6" data-testid="text-no-attachments">No Files Attached</p>
+                    <div 
+                      className="w-full border-2 border-dashed border-slate-200 rounded-lg p-6 hover:bg-slate-50 transition-colors cursor-pointer group"
+                      onClick={() => {
+                        const input = document.createElement('input');
+                        input.type = 'file';
+                        input.multiple = true;
+                        input.onchange = (e: any) => {
+                          if (e.target.files.length > 0) {
+                            handleFileUpload(e.target.files);
+                          }
+                        };
+                        input.click();
+                      }}
+                      data-testid="button-upload-files"
+                    >
+                      <div className="flex items-center justify-center gap-2 text-blue-600 font-medium">
+                        <Upload className="h-5 w-5" />
+                        <span>Upload your Files</span>
+                        <ChevronDown className="h-4 w-4 opacity-50" />
+                      </div>
+                    </div>
+                  </>
+                ) : null}
+                
+                {attachedFiles.length > 0 && (
+                  <div className="w-full space-y-3" data-testid="container-attached-files">
+                    {attachedFiles.map((file: File, index: number) => (
+                      <div key={index} className="flex items-center justify-between p-2 bg-slate-50 rounded border border-slate-200">
+                        <div className="flex items-center gap-2 truncate">
+                          <FileText className="h-4 w-4 text-slate-400 shrink-0" />
+                          <span className="text-xs truncate">{file.name}</span>
+                        </div>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6 text-slate-400 hover:text-red-500"
+                          onClick={() => setAttachedFiles((prev: File[]) => prev.filter((_, i) => i !== index))}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ))}
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="w-full mt-4 text-blue-600"
+                      onClick={() => {
+                        const input = document.createElement('input');
+                        input.type = 'file';
+                        input.multiple = true;
+                        input.onchange = (e: any) => {
+                          if (e.target.files.length > 0) {
+                            handleFileUpload(e.target.files);
+                          }
+                        };
+                        input.click();
+                      }}
+                    >
+                      <Plus className="mr-2 h-4 w-4" /> Add More Files
+                    </Button>
                   </div>
-                </div>
+                )}
                 <p className="text-[10px] text-slate-400 mt-4">
                   You can upload a maximum of 10 files, 10MB each
                 </p>
@@ -1730,6 +1765,23 @@ export default function CustomersPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" }>({ key: "name", direction: "asc" });
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
+
+  const handleFileUpload = (files: FileList) => {
+    const newFiles = Array.from(files);
+    setAttachedFiles(prev => [...prev, ...newFiles]);
+    toast({ 
+      title: "Uploading files...", 
+      description: `${newFiles.length} file(s) selected` 
+    });
+    setTimeout(() => {
+      toast({ 
+        title: "Upload successful", 
+        description: "Files have been attached to the customer" 
+      });
+    }, 1500);
+  };
+
   const [customerToDelete, setCustomerToDelete] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState("all");
   const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
